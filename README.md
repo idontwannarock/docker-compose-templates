@@ -7,4 +7,5 @@ Collections of docker-compose.yml
 - [kafka-4](kafka-4/)：Apache Kafka 4.1.1 單節點與 3 節點 KRaft 叢集
 - [mailcatcher](mailcatcher/)：本機假 SMTP 伺服器
 - [mongodb-8](mongodb-8/)：MongoDB 8.2.4 單節點與 3 節點 replica set
+- [neuvector-5](neuvector-5/)：NeuVector 5.7.0 controller 與 scanner，掃描映像檔 CVE
 - [pxc-mysql-8](pxc-mysql-8/)：本機單節點 Percona XtraDB Cluster 8.0

@@ -1,0 +1,41 @@
+# Image scanning stack: NeuVector controller + scanner (no enforcer, no manager).
+# Start: ./init-secrets.sh && docker compose up -d
+# The scanner loads the CVE database once and follows `latest`, so a scan uses the newest database.
+# The controller is pinned: it must be new enough for the scanner's database.
+# Controller 5.6.4 and 5.6.5 drop the scanner registration (`V3 register failed - error=EOF`)
+# once the database reaches about 348,000 entries (cvedb 4.332). 5.7.0 accepts it (tested 2026-11-24).
+# The admin password stays `admin`: the port is bound to 127.0.0.1 only.
+# No privileged mode and no host PID namespace: image scanning needs neither.
+services:
+  controller:
+    container_name: neuvector-controller
+    image: neuvector/controller:5.7.0
+    environment:
+      CLUSTER_JOIN_ADDR: controller
+      NV_PLATFORM_INFO: platform=Docker
+      STORE_PASSPHRASE_FILE: /run/secrets/nv_store_passphrase
+    ports:
+      - "127.0.0.1:10443:10443"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "nv-data:/var/neuvector"
+      - "./secrets/store_passphrase:/run/secrets/nv_store_passphrase:ro"
+      - "./secrets/certs/internal/ca.cert:/etc/neuvector/certs/internal/ca.cert:ro"
+      - "./secrets/certs/internal/cert.key:/etc/neuvector/certs/internal/cert.key:ro"
+      - "./secrets/certs/internal/cert.pem:/etc/neuvector/certs/internal/cert.pem:ro"
+
+  scanner:
+    container_name: neuvector-scanner
+    image: neuvector/scanner:latest
+    environment:
+      CLUSTER_JOIN_ADDR: controller
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "./secrets/certs/internal/ca.cert:/etc/neuvector/certs/internal/ca.cert:ro"
+      - "./secrets/certs/internal/cert.key:/etc/neuvector/certs/internal/cert.key:ro"
+      - "./secrets/certs/internal/cert.pem:/etc/neuvector/certs/internal/cert.pem:ro"
+    depends_on:
+      - controller
+
+volumes:
+  nv-data:

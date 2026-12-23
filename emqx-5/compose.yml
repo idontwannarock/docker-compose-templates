@@ -1,0 +1,17 @@
+services:
+  emqx-cluster:
+    container_name: emqx-node
+    image: emqx:5.1.6
+    environment:
+      - EMQX_NAME=emqx_node
+      - EMQX_HOST=emqx-node
+      - EMQX_NODE__NAME=emqx@emqx-node
+    ports:
+      - "127.0.0.1:1884:1883"   # mqtt/tcp
+      - "127.0.0.1:8883:8883"   # mqtt/ssl
+      - "127.0.0.1:8083:8083"   # mqtt/ws
+      - "127.0.0.1:8084:8084"   # mqtt/wss
+      - "127.0.0.1:18083:18083" # dashboard
+    extra_hosts:
+      # 容器內用 host.docker.internal 連到宿主，不寫死 IP
+      - "host.docker.internal:host-gateway"

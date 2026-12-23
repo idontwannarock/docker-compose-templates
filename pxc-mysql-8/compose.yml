@@ -1,0 +1,25 @@
+services:
+  pxc-mysql-8:
+    image: percona/percona-xtradb-cluster:8.0
+    container_name: pxc-mysql-8
+    # restart: always
+    environment:
+      - MYSQL_ROOT_PASSWORD=root
+      - MYSQL_DATABASE=app
+      - CLUSTER_NAME=pxc-cluster
+      - XTRABACKUP_PASSWORD=root
+      - TZ=Asia/Taipei
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - "data:/var/lib/mysql"
+      - "./conf:/etc/percona-xtradb-cluster.conf.d"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 120s
+
+volumes:
+  data:

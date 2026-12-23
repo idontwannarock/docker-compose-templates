@@ -1,0 +1,13 @@
+[mysqld]
+# Table name 不分大小寫，對齊多數正式環境的 PXC 設定。
+# 預設 0（分大小寫）時，寫死大小寫混用 table name 的 client 會查不到小寫的實體 table。
+# 例如 Quartz 的 `qrtz_` prefix 加上寫死的大寫後綴，實際查的是 `qrtz_LOCKS`。
+# MySQL 8+ 這個值只能在初始化 datadir 時決定。改值必須 `docker compose down -v` 重新初始化。
+lower_case_table_names=1
+
+# 不反解 client IP。
+# 沒有這行時，從宿主連進來的每條連線要等約 8 秒才收到 MySQL 的問候封包（WSL2 上實測，依宿主的 DNS 設定而定）。
+# 原因是 mysqld 在送問候封包前，先反解 docker bridge gateway 的 IP。
+# 從容器內連（127.0.0.1）不受影響，所以 healthcheck 看不出這個問題。
+# 代價：`帳號@localhost` 只對 socket 連線成立。走 TCP 的帳號必須建成 `@'%'` 或 `@'127.0.0.1'`。
+skip_name_resolve=ON

@@ -1,0 +1,144 @@
+name: mongodb-8-cluster
+
+services:
+  keyfile-init:
+    image: mongo:8.2.4
+    container_name: mongodb-8-cluster-keyfile-init
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        if [ ! -f /keyfile/mongo-keyfile ]; then
+          openssl rand -base64 756 > /keyfile/mongo-keyfile
+          chown 999:999 /keyfile/mongo-keyfile
+          chmod 400 /keyfile/mongo-keyfile
+          echo "Keyfile created"
+        else
+          echo "Keyfile already exists"
+        fi
+    volumes:
+      - keyfile-data:/keyfile
+
+  mongodb-8-cluster-1:
+    image: mongo:8.2.4
+    container_name: mongodb-8-cluster-1
+    hostname: mongodb-8-cluster-1
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: mongodb
+    command: ["--replSet", "rs0", "--bind_ip_all", "--keyFile", "/keyfile/mongo-keyfile"]
+    ports:
+      - "127.0.0.1:27018:27017"
+    volumes:
+      - mongodb-8-cluster-1-data:/data/db
+      - keyfile-data:/keyfile:ro
+    depends_on:
+      keyfile-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  mongodb-8-cluster-2:
+    image: mongo:8.2.4
+    container_name: mongodb-8-cluster-2
+    hostname: mongodb-8-cluster-2
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: mongodb
+    command: ["--replSet", "rs0", "--bind_ip_all", "--keyFile", "/keyfile/mongo-keyfile"]
+    ports:
+      - "127.0.0.1:27019:27017"
+    volumes:
+      - mongodb-8-cluster-2-data:/data/db
+      - keyfile-data:/keyfile:ro
+    depends_on:
+      keyfile-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  mongodb-8-cluster-3:
+    image: mongo:8.2.4
+    container_name: mongodb-8-cluster-3
+    hostname: mongodb-8-cluster-3
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: mongodb
+    command: ["--replSet", "rs0", "--bind_ip_all", "--keyFile", "/keyfile/mongo-keyfile"]
+    ports:
+      - "127.0.0.1:27020:27017"
+    volumes:
+      - mongodb-8-cluster-3-data:/data/db
+      - keyfile-data:/keyfile:ro
+    depends_on:
+      keyfile-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  replica-init:
+    image: mongo:8.2.4
+    container_name: mongodb-8-cluster-replica-init
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        echo "Waiting for MongoDB nodes to be ready..."
+        until mongosh --host mongodb-8-cluster-1 --eval "db.adminCommand('ping')" &>/dev/null; do
+          sleep 2
+        done
+        until mongosh --host mongodb-8-cluster-2 --eval "db.adminCommand('ping')" &>/dev/null; do
+          sleep 2
+        done
+        until mongosh --host mongodb-8-cluster-3 --eval "db.adminCommand('ping')" &>/dev/null; do
+          sleep 2
+        done
+        echo "All nodes ready, initializing replica set..."
+        mongosh --host mongodb-8-cluster-1 -u root -p mongodb --eval '
+          rs.initiate({
+            _id: "rs0",
+            members: [
+              { _id: 0, host: "mongodb-8-cluster-1:27017", priority: 2 },
+              { _id: 1, host: "mongodb-8-cluster-2:27017", priority: 1 },
+              { _id: 2, host: "mongodb-8-cluster-3:27017", priority: 1 }
+            ]
+          })
+        '
+        echo "Replica set initialized. Waiting for election..."
+        sleep 5
+        mongosh --host mongodb-8-cluster-1 -u root -p mongodb --eval 'rs.status()'
+    depends_on:
+      - mongodb-8-cluster-1
+      - mongodb-8-cluster-2
+      - mongodb-8-cluster-3
+
+  mongodb-exporter:
+    image: percona/mongodb_exporter:0.44.0
+    container_name: mongodb-8-cluster-exporter
+    environment:
+      MONGODB_URI: mongodb://root:mongodb@mongodb-8-cluster-1:27017/?authSource=admin
+    command:
+      - --compatible-mode
+      - --collect-all
+      - --discovering-mode
+      # Collect all collections stats (for < 50 collections)
+      - --mongodb.collstats-colls=all
+      - --mongodb.indexstats-colls=all
+      # For precise control, comment above and uncomment below:
+      # - --mongodb.collstats-colls=mydb.users,mydb.orders,mydb.products
+      # - --mongodb.indexstats-colls=mydb.users,mydb.orders,mydb.products
+    depends_on:
+      replica-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  mongo-express:
+    image: mongo-express:latest
+    container_name: mongodb-8-cluster-ui
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://root:mongodb@mongodb-8-cluster-1:27017,mongodb-8-cluster-2:27017,mongodb-8-cluster-3:27017/?replicaSet=rs0
+      ME_CONFIG_BASICAUTH: "false"
+    ports:
+      - "127.0.0.1:9014:8081"
+    restart: unless-stopped
+
+volumes:
+  mongodb-8-cluster-1-data:
+  mongodb-8-cluster-2-data:
+  mongodb-8-cluster-3-data:
+  keyfile-data:

@@ -1,0 +1,4 @@
+# MongoDB replica set keyfile. The cluster stack generates it into a named volume,
+# but a manually created copy must never be committed.
+keyfile
+mongo-keyfile

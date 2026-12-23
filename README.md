@@ -6,4 +6,5 @@ Collections of docker-compose.yml
 - [kafka-3](kafka-3/)：Confluent Platform 7.7.2（Kafka 3.7）3 節點 KRaft 叢集
 - [kafka-4](kafka-4/)：Apache Kafka 4.1.1 單節點與 3 節點 KRaft 叢集
 - [mailcatcher](mailcatcher/)：本機假 SMTP 伺服器
+- [mongodb-8](mongodb-8/)：MongoDB 8.2.4 單節點與 3 節點 replica set
 - [pxc-mysql-8](pxc-mysql-8/)：本機單節點 Percona XtraDB Cluster 8.0

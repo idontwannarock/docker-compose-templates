@@ -1,0 +1,32 @@
+services:
+  redis-cluster:
+    container_name: redis-cluster
+    image: phuongdm1987/docker-redis-cluster:1.0.0
+    environment:
+      INITIAL_PORT: 26379
+      MASTER: 3
+      SLAVES_PER_MASTER: 1
+      SENTINEL: "false"
+      REDIS_CLUSTER_IP: 127.0.0.1
+      IP: 0.0.0.0
+      BIND_ADDRESS: 0.0.0.0
+      PROTECTED_MODE: "no"
+      DEFAULT_PASSWORD: "root"
+    ports:
+      - "127.0.0.1:26379-26384:26379-26384"
+
+  redis-commander:
+    container_name: redis-commander
+    image: rediscommander/redis-commander:latest
+    environment:
+      REDIS_HOST: "redis-cluster"
+      REDIS_PORT: 26379
+      REDIS_PASSWORD: root
+      IS_CLUSTER: true
+      HTTP_USER: default
+      HTTP_PASSWORD: root
+    ports:
+      - "127.0.0.1:16500:8081"
+    depends_on:
+      - redis-cluster
+

@@ -1,0 +1,22 @@
+services:
+  rabbitmq:
+    container_name: rabbitmq
+    image: rabbitmq:3.11.15-management
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    ports:
+      - "127.0.0.1:5671:5671"   # tls on tcp
+      - "127.0.0.1:5672:5672"   # non-tls on tcp
+      - "127.0.0.1:15672:15672" # http management panel
+      - "127.0.0.1:1883:1883"   # mqtt tcp
+      - "127.0.0.1:15674:15674"
+      - "127.0.0.1:15675:15675" # mqtt websocket
+      - "127.0.0.1:15692:15692" # prometheus metrics
+    volumes:
+      - "./plugins.erl:/etc/rabbitmq/enabled_plugins"
+      - "mqdata:/var/lib/rabbitmq"
+
+volumes:
+  mqdata:
+

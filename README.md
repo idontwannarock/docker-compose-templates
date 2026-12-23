@@ -11,3 +11,4 @@ Collections of docker-compose.yml
 - [opensearch-3](opensearch-3/)：OpenSearch 3.2.0 6 節點叢集與 Dashboards
 - [portainer](portainer/)：Portainer CE，本機 Docker 管理網頁
 - [pxc-mysql-8](pxc-mysql-8/)：本機單節點 Percona XtraDB Cluster 8.0
+- [rabbitmq-3](rabbitmq-3/)：RabbitMQ 3.11.15 單節點

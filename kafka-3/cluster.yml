@@ -1,0 +1,87 @@
+name: kafka-3-cluster
+
+services:
+  kafka-3-cluster-1:
+    image: confluentinc/cp-kafka:7.7.2-1-ubi8.amd64
+    platform: linux/amd64
+    hostname: kafka-3-cluster-1
+    container_name: kafka-3-cluster-1
+    ports:
+      - "127.0.0.1:39092:39092"
+    environment:
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_NODE_ID: 1
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-3-cluster-1:9093,2@kafka-3-cluster-2:9093,3@kafka-3-cluster-3:9093
+      KAFKA_LISTENERS: INTERNAL://:9092,EXTERNAL://:39092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-3-cluster-1:9092,EXTERNAL://localhost:39092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      CLUSTER_ID: D1QB5MB8QLml357eGLuJNg
+
+  kafka-3-cluster-2:
+    image: confluentinc/cp-kafka:7.7.2-1-ubi8.amd64
+    platform: linux/amd64
+    hostname: kafka-3-cluster-2
+    container_name: kafka-3-cluster-2
+    ports:
+      - "127.0.0.1:39093:39093"
+    environment:
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_NODE_ID: 2
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-3-cluster-1:9093,2@kafka-3-cluster-2:9093,3@kafka-3-cluster-3:9093
+      KAFKA_LISTENERS: INTERNAL://:9092,EXTERNAL://:39093,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-3-cluster-2:9092,EXTERNAL://localhost:39093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      CLUSTER_ID: D1QB5MB8QLml357eGLuJNg
+
+  kafka-3-cluster-3:
+    image: confluentinc/cp-kafka:7.7.2-1-ubi8.amd64
+    platform: linux/amd64
+    hostname: kafka-3-cluster-3
+    container_name: kafka-3-cluster-3
+    ports:
+      - "127.0.0.1:39094:39094"
+    environment:
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_NODE_ID: 3
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-3-cluster-1:9093,2@kafka-3-cluster-2:9093,3@kafka-3-cluster-3:9093
+      KAFKA_LISTENERS: INTERNAL://:9092,EXTERNAL://:39094,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-3-cluster-3:9092,EXTERNAL://localhost:39094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      CLUSTER_ID: D1QB5MB8QLml357eGLuJNg
+
+  kafka-exporter:
+    image: danielqsj/kafka-exporter
+    container_name: kafka-3-cluster-exporter
+    command:
+      - --kafka.server=kafka-3-cluster-1:9092
+      - --kafka.server=kafka-3-cluster-2:9092
+      - --kafka.server=kafka-3-cluster-3:9092
+    depends_on:
+      - kafka-3-cluster-1
+      - kafka-3-cluster-2
+      - kafka-3-cluster-3
+    restart: unless-stopped
+
+  kafka-ui:
+    image: kafbat/kafka-ui:latest
+    container_name: kafka-3-cluster-ui
+    environment:
+      KAFKA_CLUSTERS_0_NAME: kafka-3-cluster
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka-3-cluster-1:9092,kafka-3-cluster-2:9092,kafka-3-cluster-3:9092
+    ports:
+      - "127.0.0.1:9013:8080"

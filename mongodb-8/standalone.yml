@@ -1,0 +1,45 @@
+name: mongodb-8-standalone
+
+services:
+  mongodb-8-standalone:
+    image: mongo:8.2.4
+    container_name: mongodb-8-standalone
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: mongodb
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongodb-8-standalone-data:/data/db
+    restart: unless-stopped
+
+  mongodb-exporter:
+    image: percona/mongodb_exporter:0.44.0
+    container_name: mongodb-8-standalone-exporter
+    environment:
+      MONGODB_URI: mongodb://root:mongodb@mongodb-8-standalone:27017/?authSource=admin
+    command:
+      - --compatible-mode
+      - --collect-all
+      # Collect all collections stats (for < 50 collections)
+      - --mongodb.collstats-colls=all
+      - --mongodb.indexstats-colls=all
+      # For precise control, comment above and uncomment below:
+      # - --mongodb.collstats-colls=mydb.users,mydb.orders,mydb.products
+      # - --mongodb.indexstats-colls=mydb.users,mydb.orders,mydb.products
+    depends_on:
+      - mongodb-8-standalone
+    restart: unless-stopped
+
+  mongo-express:
+    image: mongo-express:latest
+    container_name: mongodb-8-standalone-ui
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://root:mongodb@mongodb-8-standalone:27017/
+      ME_CONFIG_BASICAUTH: "false"
+    ports:
+      - "127.0.0.1:9011:8081"
+    restart: unless-stopped
+
+volumes:
+  mongodb-8-standalone-data:

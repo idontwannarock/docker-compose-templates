@@ -1,0 +1,17 @@
+services:
+  timescaledb:
+    container_name: timescaledb
+    image: timescale/timescaledb-ha:pg17.2-ts2.18.1
+    # restart: always
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: 123456
+    volumes:
+      - "data:/home/postgres/pgdata"
+
+volumes:
+  data:
+

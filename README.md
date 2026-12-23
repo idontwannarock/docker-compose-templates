@@ -13,3 +13,4 @@ Collections of docker-compose.yml
 - [pxc-mysql-8](pxc-mysql-8/)：本機單節點 Percona XtraDB Cluster 8.0
 - [rabbitmq-3](rabbitmq-3/)：RabbitMQ 3.11.15 單節點
 - [redis-6-cluster](redis-6-cluster/)：Redis 6.0.1 3 主 3 從 cluster
+- [timescaledb-pg17](timescaledb-pg17/)：TimescaleDB 2.18.1 搭配 PostgreSQL 17

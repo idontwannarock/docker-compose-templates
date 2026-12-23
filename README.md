@@ -4,4 +4,5 @@ Collections of docker-compose.yml
 - [dockhand](dockhand/)：Dockhand，本機 Docker 管理網頁
 - [emqx-5](emqx-5/)：EMQX 5.1.6 單節點 MQTT broker
 - [kafka-3](kafka-3/)：Confluent Platform 7.7.2（Kafka 3.7）3 節點 KRaft 叢集
+- [kafka-4](kafka-4/)：Apache Kafka 4.1.1 單節點與 3 節點 KRaft 叢集
 - [pxc-mysql-8](pxc-mysql-8/)：本機單節點 Percona XtraDB Cluster 8.0
